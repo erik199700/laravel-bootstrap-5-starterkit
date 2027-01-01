@@ -1,58 +1,160 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Qi-start — Manual Authentication Starter Kit (Laravel 13)
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Sistem autentikasi **manual, modular, dan aman** untuk Laravel 13 — **tanpa** `laravel/fortify`.
+Laravel Fortify hanya dipakai sebagai referensi arsitektur; implementasi memakai layanan bawaan Laravel
+(`Auth`, `Hash`, password broker, `RateLimiter`, `Notification`, `Session`, `Encryption`, middleware, signed URL).
+Frontend memakai **Bootstrap 5.3.3 + Blade + Vite** dari template HTML yang dimiliki.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+| #   | Fitur                            | Implementasi                                                                                                |
+| --- | -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| 1   | Registration                     | `RegisteredUserController`, `RegisterRequest`, `RegisterUser`                                               |
+| 2   | Login                            | `AuthenticatedSessionController`, `LoginRequest`, `AuthenticateUser`                                        |
+| 3   | Logout                           | `AuthenticatedSessionController@destroy` (invalidate session, regenerate token, hapus remember token)       |
+| 4   | Forgot Password                  | `PasswordResetLinkController`, `ForgotPasswordRequest`, `ForgotPassword`                                    |
+| 5   | Reset Password                   | `NewPasswordController`, `ResetPasswordRequest`, `ResetUserPassword`                                        |
+| 6   | Email Verification               | `EmailVerificationController`, `EmailVerificationNotificationController`, `User implements MustVerifyEmail` |
+| 7   | Password Confirmation            | `ConfirmablePasswordController`, `ConfirmPasswordRequest`, middleware `password.confirm`                    |
+| 8   | Authentication Rate Limiting     | Named limiter `login` (+ limiter `LoginRequest`), `password-reset`, `two-factor`                            |
+| 9   | Two-Factor Authentication (TOTP) | `TwoFactorAuthenticationController`, `TwoFactorChallengeController`, `TwoFactorService` (manual RFC 6238)   |
+| 10  | Recovery Codes                   | `GenerateRecoveryCodes`, `TwoFactorService@consumeRecoveryCode`                                             |
+| 11  | Account Security Settings        | `Profile\ProfileController`, `Profile\SecurityController`                                                   |
+| 12  | Session Security                 | `auth.session` middleware, `Auth::logoutOtherDevices`                                                       |
+| 13  | Global Toast Notification        | `components/toast.blade.php` + `App\Support\Toast`                                                          |
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+## Arsitektur Singkat
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+### Struktur folder
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
-```bash
-composer require laravel/boost --dev
-
-php artisan boost:install
+```
+app/
+├── Actions/Auth/        RegisterUser, AuthenticateUser, ForgotPassword, ResetUserPassword,
+│                        EnableTwoFactorAuthentication, ConfirmTwoFactorAuthentication,
+│                        DisableTwoFactorAuthentication, GenerateRecoveryCodes, UpdateUserPassword
+├── Services/Auth/       TwoFactorService (TOTP RFC 6238 + base32 + recovery codes)
+├── Support/             Toast (kontrak flash), Auth/PasswordResetFeedback
+├── Http/
+│   ├── Controllers/
+│   │   ├── Auth/        RegisteredUserController, AuthenticatedSessionController,
+│   │   │                PasswordResetLinkController, NewPasswordController,
+│   │   │                EmailVerificationController, EmailVerificationNotificationController,
+│   │   │                ConfirmablePasswordController, TwoFactorAuthenticationController,
+│   │   │                TwoFactorChallengeController
+│   │   ├── Dashboard/   DashboardController (invokable)
+│   │   └── Profile/     ProfileController, SecurityController
+│   └── Requests/Auth/   RegisterRequest, LoginRequest, ForgotPasswordRequest, ResetPasswordRequest,
+│                        ConfirmPasswordRequest, VerifyTwoFactorCodeRequest
+│                        Requests/Profile/ UpdateProfileRequest, UpdatePasswordRequest
+resources/views/
+├── layouts/             app.blade.php, auth.blade.php, partials/{head,scripts,navbar,sidebar}
+├── components/          toast, input, button, form-error
+├── auth/                login, register, forgot-password, reset-password,
+│                        verify-email, confirm-password, two-factor-challenge
+├── dashboard/index.blade.php
+└── profile/             index.blade.php, security.blade.php
+routes/
+├── web.php              /, dashboard, profile, profile/security (+ password confirm group)
+└── auth.php             semua route autentikasi (guest / auth group)
+database/migrations/     2026_12_18_000001_add_two_factor_columns_to_users_table.php
+tests/Feature/Auth/      AuthenticationTest, ToastTest, RegistrationTest, PasswordResetTest,
+                         LoginSessionTest, EmailVerificationTest, PasswordConfirmationTest,
+                         RateLimitingTest, TwoFactorAuthenticationTest, SecuritySettingsTest
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+### Alur login
 
-## Contributing
+1. `GET /login` → `AuthenticatedSessionController@create` (middleware `guest`).
+2. `POST /login` → `LoginRequest` (`throttle:login` named limiter 5/menit per email+IP).
+3. `AuthenticateUser` → `Auth::attempt()`. Gagal → buat `ValidationException`, catat kegagalan.
+4. Sukses → `session()->regenerate()`.
+5. Jika 2FA terkonfirmasi → `Auth::logout()`, simpan `login.id`/`login.remember`, redirect `/two-factor-challenge`.
+6. Jika tidak → redirect `intended(/dashboard)` + flash `Toast::success()`.
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+### Alur 2FA
 
-## Code of Conduct
+- **Enable**: `POST /user/two-factor-authentication` (perlu `password.confirm`) → buat secret base32 + 8 recovery codes (dienkripsi, cast `encrypted` / `encrypted:array`) → tampilkan QR provisioning di `profile.security`.
+- **Confirm**: `POST /user/confirmed-two-factor-authentication` dengan kode 6 digit → set `two_factor_confirmed_at`.
+- **Challenge**: `POST /two-factor-challenge` → verifikasi TOTP (window ±1 × 30 detik) atau recovery code (one-time consume) → login penuh.
+- **Disable**: `DELETE /user/two-factor-authentication` → hapus secret + recovery codes + confirmed_at.
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+### Global Toast
 
-## Security Vulnerabilities
+Semua controller mengirim pesan lewat `App\Support\Toast`:
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+```php
+use App\Support\Toast;
 
-## License
+return redirect()->route('dashboard')->with('toast', Toast::success('Login berhasil.'));
+return back()->with('toast', Toast::error('Kata sandi salah.'));
+return back()->with('toast', Toast::warning('...'));
+return back()->with('toast', Toast::info('...'));
+```
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+`resources/views/components/toast.blade.php` (di-include oleh `layouts.app` dan `layouts.auth`):
+
+- Membaca `session('toast')` dan validation error `$errors` (jika ada → satu toast error gabungan, autohide mati).
+- Merender Bootstrap 5 Toast (`data-autohide`, `data-delay`), escape Blade (anti-XSS), fallback JS bila `bootstrap.bundle.min.js` belum termuat.
+- Flash hanya tampil sekali (hilang setelah refresh).
+
+### Database (ERD ringkas)
+
+- `users` — `id, name, email(unique), email_verified_at, password, two_factor_secret(text, encrypted), two_factor_recovery_codes(text, encrypted:array), two_factor_confirmed_at, remember_token, timestamps`
+- `password_reset_tokens` — `email(pk), token, created_at` (bawaan Laravel)
+- `sessions` — `id(pk), user_id(index), ip_address, user_agent, payload, last_activity(index)` (driver database)
+
+> Kolom 2FA ditambahkan lewat migration baru `2026_12_18_000001_add_two_factor_columns_to_users_table.php` (tidak mengubah migration awal).
+
+## Setup
+
+```bash
+composer install
+npm install
+cp .env.example .env        # jika belum ada .env
+php artisan key:generate
+php artisan migrate
+npm run build               # atau: npm run dev
+php artisan serve
+```
+
+Konfigurasi `.env` penting:
+
+```env
+APP_URL=http://localhost:8000   # sesuaikan dengan lokasi proyek (XAMPP: http://localhost/Qi-start)
+SESSION_DRIVER=database         # atau file; database direkomendasikan untuk session security
+MAIL_MAILER=log                 # dev; gunakan SMTP agar email verifikasi/reset terkirim
+```
+
+> **Catatan XAMPP**: MySQL harus berjalan dan database (default `qitartdb`) harus ada sebelum `php artisan migrate`.
+
+## Testing
+
+```bash
+php artisan test            # 85 test, 334 assertion (SQLite :memory:, terisolasi)
+./vendor/bin/pint           # format kode
+```
+
+Cakupan test: registrasi, login/logout (remember me, regenerasi session), reset password,
+verifikasi email (signed URL, hash salah, ID lintas user, kirim ulang), konfirmasi password
+(middleware + timeout), rate limiting (login per email+IP, lupa sandi, 2FA), 2FA TOTP
+(enable/confirm/disable, secret terenkripsi, challenge, kode kedaluwarsa), recovery codes
+(one-time, regenerasi, terenkripsi), pengaturan profil & keamanan, session security, dan
+global toast (semua tipe, validation error, XSS escaping, tidak dobel setelah refresh).
+
+## Keamanan — Catatan Implementasi
+
+- **Password**: `Hash::make` + cast `'hashed'`; reset memakai broker Laravel (`Password::broker()->reset`), reset `remember_token`.
+- **Session**: `session()->regenerate()` saat login, `invalidate()` + `regenerateToken()` saat logout, middleware `auth.session` untuk invalidasi sesi.
+- **Rate limiting berlapis**: named limiter di route (`throttle:login`, `throttle:password-reset`, `throttle:two-factor`, `throttle:6,1` untuk verifikasi) + limiter internal `LoginRequest` (5 gagal / 60 detik, kunci `email+IP`).
+- **Anti user enumeration**: forgot-password tidak memakai `exists:users,email`, pesan status selalu netral; login salah selalu pesan sama (`Email atau kata sandi tidak sesuai.`).
+- **2FA secret**: dienkripsi (cast `encrypted`), recovery codes `encrypted:array`; `hidden` array model mencakup keduanya. TOTP memakai `hash_equals` (constant-time), window ±1 periode.
+- **Recovery code**: one-time consume, perbandingan case-insensitive + `hash_equals`.
+- **Verifikasi email**: signed URL + `throttle:6,1`, cek hash & ID pemilik; ganti email → reset `email_verified_at` + kirim ulang notifikasi.
+- **Password confirm**: middleware `password.confirm` (timeout `auth.password_timeout`, default 3 jam) melindungi perubahan 2FA, ganti password, dan logout sesi lain.
+- **XSS**: semua output Blade `{{ }}` (escape otomatis), termasuk pesan toast.
+- **Endpoint sensitif** (2FA, ganti password, logout sesi lain) berada di balik `auth` + `auth.session` + `password.confirm`.
+
+## Referensi
+
+- Laravel 13: [Authentication](https://laravel.com/docs/13.x/authentication), [Passwords](https://laravel.com/docs/13.x/passwords), [Verification](https://laravel.com/docs/13.x/verification), [Rate Limiting](https://laravel.com/docs/13.x/rate-limiting)
+- Fortify (referensi arsitektur): [github.com/laravel/fortify](https://github.com/laravel/fortify)
