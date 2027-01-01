@@ -157,4 +157,3 @@ global toast (semua tipe, validation error, XSS escaping, tidak dobel setelah re
 ## Referensi
 
 - Laravel 13: [Authentication](https://laravel.com/docs/13.x/authentication), [Passwords](https://laravel.com/docs/13.x/passwords), [Verification](https://laravel.com/docs/13.x/verification), [Rate Limiting](https://laravel.com/docs/13.x/rate-limiting)
-- Fortify (referensi arsitektur): [github.com/laravel/fortify](https://github.com/laravel/fortify)
