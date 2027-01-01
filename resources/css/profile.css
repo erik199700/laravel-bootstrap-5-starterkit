@@ -1,0 +1,492 @@
+/* Konten Profil Polos (tanpa card) */
+.profile-header-plain {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+}
+
+.profile-header-main {
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.profile-hero-avatar {
+    width: 50px;
+    height: 50px;
+    flex: 0 0 50px;
+    display: grid;
+    place-items: center;
+    border-radius: 13px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    border: 1px solid color-mix(in srgb, var(--accent) 20%, var(--border));
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.profile-hero-name {
+    margin: 0 0 4px;
+    color: var(--text);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.profile-hero-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+/* Tata letak sejajar atas-bawah untuk form gabungan & tombol simpan */
+.profile-aligned-stack {
+    max-width: 680px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.profile-block {
+    padding-bottom: 24px;
+}
+
+.profile-block:last-of-type {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.profile-section-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.profile-section-title {
+    margin: 0;
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.profile-section-desc {
+    margin: 3px 0 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.profile-field-label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--text-muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.profile-input {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 11px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: var(--input-bg);
+    color: var(--text);
+    font: inherit;
+    transition:
+        border-color var(--transition),
+        box-shadow var(--transition),
+        background-color var(--transition);
+}
+
+.profile-input:focus {
+    outline: 0;
+    border-color: var(--btn-dark-bg);
+    box-shadow: 0 0 0 3px
+        color-mix(in srgb, var(--btn-dark-bg) 14%, transparent);
+}
+
+.profile-input[readonly] {
+    border-style: dashed;
+    background: var(--input-readonly-bg);
+    color: var(--text-muted);
+    cursor: default;
+}
+
+/* Baris opsi Two-Factor Authentication polos di bagian bawah form */
+.two-factor-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-top: 16px;
+}
+
+.two-factor-title {
+    margin: 0 0 3px;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.two-factor-desc {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.two-factor-switch {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    flex: 0 0 auto;
+    cursor: pointer;
+}
+
+.two-factor-switch input {
+    position: absolute;
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.two-factor-track {
+    position: relative;
+    width: 42px;
+    height: 24px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface-soft);
+    transition:
+        background-color var(--transition),
+        border-color var(--transition);
+}
+
+.two-factor-track::after {
+    content: "";
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    transition:
+        transform var(--transition),
+        background-color var(--transition);
+}
+
+.two-factor-switch input:checked + .two-factor-track {
+    border-color: var(--btn-dark-bg);
+    background: var(--btn-dark-bg);
+}
+
+.two-factor-switch input:checked + .two-factor-track::after {
+    transform: translateX(18px);
+    background: var(--btn-dark-text);
+}
+
+.two-factor-switch input:focus-visible + .two-factor-track {
+    outline: 2px solid var(--btn-dark-bg);
+    outline-offset: 2px;
+}
+
+:root[data-theme="dark"]
+    .two-factor-switch
+    input:focus-visible
+    + .two-factor-track {
+    outline-color: var(--accent);
+}
+
+.profile-meta-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.profile-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 0;
+}
+
+.profile-meta-key {
+    color: var(--text-muted);
+    font-size: 12px;
+}
+
+.profile-meta-val {
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    text-align: right;
+}
+
+.profile-feedback {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 600;
+}
+
+/* Baris aksi sejajar di bagian bawah form */
+.profile-form-actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    padding-top: 6px;
+}
+
+/* Tombol ringkas hitam / abu-abu bersih di dark mode */
+.btn-outline-soft {
+    min-height: 34px;
+    display: inline-flex;
+    flex: 0 0 auto;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 12px;
+    border: 1px solid var(--btn-dark-outline-border);
+    border-radius: 8px;
+    background: transparent;
+    color: var(--btn-dark-bg);
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    transition:
+        background-color var(--transition),
+        border-color var(--transition),
+        color var(--transition);
+}
+
+:root[data-theme="dark"] .btn-outline-soft {
+    color: var(--text);
+}
+
+.btn-outline-soft:hover {
+    background: var(--btn-dark-outline-hover-bg);
+    border-color: var(--btn-dark-bg);
+}
+
+:root[data-theme="dark"] .btn-outline-soft:hover {
+    border-color: var(--text);
+}
+
+.btn-solid {
+    min-height: 34px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 0 14px;
+    border: 1px solid var(--btn-dark-bg);
+    border-radius: 8px;
+    background: var(--btn-dark-bg);
+    color: var(--btn-dark-text);
+    font-size: 12px;
+    font-weight: 600;
+    transition:
+        background-color var(--transition),
+        border-color var(--transition);
+}
+
+.btn-solid:hover {
+    border-color: var(--btn-dark-hover);
+    background: var(--btn-dark-hover);
+}
+
+/* =========================================================
+   Aksesibilitas
+   ========================================================= */
+
+:focus-visible {
+    outline: 2px solid var(--btn-dark-bg);
+    outline-offset: 2px;
+}
+
+:root[data-theme="dark"] :focus-visible {
+    outline-color: var(--accent);
+}
+
+.header-search input:focus-visible {
+    outline: 0;
+}
+
+.skip-link {
+    position: fixed;
+    top: 8px;
+    left: 8px;
+    z-index: 1100;
+    padding: 8px 14px;
+    border-radius: 9px;
+    background: var(--surface);
+    color: var(--accent);
+    box-shadow: var(--dropdown-shadow);
+    text-decoration: none;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus {
+    transform: translateY(0);
+}
+
+.app-main:focus {
+    outline: 0;
+}
+
+/* =========================================================
+   Modal konfirmasi
+   ========================================================= */
+
+.confirm-dialog {
+    width: min(380px, calc(100vw - 32px));
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--dropdown-shadow);
+}
+
+.confirm-dialog[open] {
+    animation: dialog-in 180ms ease-out;
+}
+
+.confirm-dialog::backdrop {
+    background: rgb(15 18 25 / 40%);
+    backdrop-filter: blur(2px);
+}
+
+@keyframes dialog-in {
+    from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+body:has(.confirm-dialog[open]) {
+    overflow: hidden;
+}
+
+.confirm-body {
+    padding: 24px;
+}
+
+.confirm-icon {
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    margin-bottom: 16px;
+    border-radius: 12px;
+    background: var(--surface-soft);
+    color: var(--accent);
+    font-size: 20px;
+}
+
+.confirm-title {
+    margin: 0 0 6px;
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: -0.2px;
+}
+
+.confirm-text {
+    margin: 0 0 22px;
+    color: var(--text-muted);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.confirm-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.profile-avatar,
+.theme-button,
+.profile-action,
+.nav-item,
+.btn-outline-soft,
+.btn-solid {
+    cursor: pointer;
+}
+
+@media (max-width: 575.98px) {
+    .app-header {
+        gap: 12px;
+        padding: 0 14px;
+    }
+
+    .header-brand-area {
+        gap: 8px;
+    }
+    .header-actions {
+        gap: 12px;
+    }
+    .header-search {
+        width: auto;
+        flex-basis: 190px;
+    }
+    .search-shortcut {
+        display: none;
+    }
+
+    .app-main {
+        padding: calc(var(--header-height) + 20px) 15px 25px;
+    }
+    .page-heading {
+        margin-bottom: 18px;
+    }
+    .page-title {
+        font-size: 20px;
+    }
+    .heading-date {
+        display: none;
+    }
+    .profile-header-plain {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    .profile-form-actions {
+        width: 100%;
+    }
+    .profile-form-actions > .btn-outline-soft,
+    .profile-form-actions > .btn-solid {
+        flex: 1;
+    }
+    .confirm-body {
+        padding: 20px;
+    }
+    .confirm-actions > * {
+        flex: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+}
