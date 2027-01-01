@@ -1,6 +1,6 @@
 # Qi-start — Manual Authentication Starter Kit (Laravel 13)
 
-Sistem autentikasi **manual, modular, dan aman** untuk Laravel 13 — **tanpa** `laravel/fortify`.
+Sistem autentikasi **manual, modular, dan aman** untuk Laravel 13.
 Laravel Fortify hanya dipakai sebagai referensi arsitektur; implementasi memakai layanan bawaan Laravel
 (`Auth`, `Hash`, password broker, `RateLimiter`, `Notification`, `Session`, `Encryption`, middleware, signed URL).
 Frontend memakai **Bootstrap 5.3.3 + Blade + Vite** dari template HTML yang dimiliki.
