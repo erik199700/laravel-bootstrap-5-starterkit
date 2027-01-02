@@ -9,6 +9,8 @@ use App\Http\Controllers\Auth\PasswordResetLinkController;
 use App\Http\Controllers\Auth\RegisteredUserController;
 use App\Http\Controllers\Auth\TwoFactorAuthenticationController;
 use App\Http\Controllers\Auth\TwoFactorChallengeController;
+use App\Http\Controllers\Profile\ProfileController;
+use App\Http\Controllers\Profile\SecurityController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -80,4 +82,19 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
 
     // Logout
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
+});
+
+// Profile and account security routes
+Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show'])->name('profile.index');
+    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
+
+    // Account Security Settings
+    Route::get('/profile/security', [SecurityController::class, 'show'])->name('profile.security');
+    Route::put('/profile/security/password', [SecurityController::class, 'updatePassword'])->name('profile.security.password');
+
+    // Session management requires recent password confirmation.
+    Route::middleware('password.confirm')->group(function () {
+        Route::put('/profile/security/sessions', [SecurityController::class, 'logoutOtherSessions'])->name('profile.security.sessions');
+    });
 });

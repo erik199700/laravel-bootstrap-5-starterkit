@@ -78,6 +78,23 @@ test('password can be updated from security page and other sessions invalidated'
 
     expect(Hash::check('new-password-456', $user->fresh()->password))->toBeTrue()
         ->and($user->fresh()->remember_token)->toBeNull();
+
+    $this->post(route('logout'))
+        ->assertRedirect(route('login'));
+
+    $this->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'new-password-456',
+    ])->assertRedirect(route('dashboard'));
+
+    $this->post(route('logout'))
+        ->assertRedirect(route('login'));
+
+    $this->from(route('login'))->post(route('login.store'), [
+        'email' => $user->email,
+        'password' => 'secret-pass-123',
+    ])->assertRedirect(route('login'))
+        ->assertSessionHasErrors('email');
 });
 
 test('password update rejects wrong current password', function () {

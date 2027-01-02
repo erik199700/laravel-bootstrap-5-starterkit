@@ -1,8 +1,9 @@
 <?php
 
 namespace App\Http\Controllers\Auth;
+
 use App\Http\Controllers\Controller;
-use App\Http\Requests\Auth\ConfirmPasswordRPequest;
+use App\Http\Requests\Auth\ConfirmPasswordRequest;
 use App\Support\Toast;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;

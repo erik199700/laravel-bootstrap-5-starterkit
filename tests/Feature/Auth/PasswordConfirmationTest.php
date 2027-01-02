@@ -42,25 +42,12 @@ test('password confirmation fails with wrong password', function () {
     expect(session('auth.password_confirmed_at'))->toBeNull();
 });
 
-test('password.confirm middleware redirects unconfirmed user', function () {
-    $user = User::factory()->verified()->create();
-
-    $this->actingAs($user)
-        ->put(route('profile.security.password'), [
-            'current_password' => 'password',
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
-        ])
-        ->assertRedirect(route('password.confirm'));
-});
-
-test('password.confirm middleware allows recently confirmed user', function () {
+test('password can be changed with the current password without a recent confirmation', function () {
     $user = User::factory()->verified()->create([
         'password' => Hash::make('secret-pass-123'),
     ]);
 
     $this->actingAs($user)
-        ->withSession(['auth.password_confirmed_at' => time()])
         ->put(route('profile.security.password'), [
             'current_password' => 'secret-pass-123',
             'password' => 'new-password-123',
@@ -68,6 +55,26 @@ test('password.confirm middleware allows recently confirmed user', function () {
         ])
         ->assertRedirect(route('profile.security'))
         ->assertSessionHas('toast.type', 'success');
+
+    expect(Hash::check('new-password-123', $user->fresh()->password))->toBeTrue();
+});
+
+test('expired confirmation does not block password change when current password is valid', function () {
+    $user = User::factory()->verified()->create([
+        'password' => Hash::make('secret-pass-123'),
+    ]);
+
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time() - 120])
+        ->put(route('profile.security.password'), [
+            'current_password' => 'secret-pass-123',
+            'password' => 'new-password-123',
+            'password_confirmation' => 'new-password-123',
+        ])
+        ->assertRedirect(route('profile.security'))
+        ->assertSessionHas('toast.type', 'success');
+
+    expect(Hash::check('new-password-123', $user->fresh()->password))->toBeTrue();
 });
 
 test('password.confirm middleware expires after configured timeout', function () {
@@ -79,10 +86,8 @@ test('password.confirm middleware expires after configured timeout', function ()
 
     $this->actingAs($user)
         ->withSession(['auth.password_confirmed_at' => time() - 120])
-        ->put(route('profile.security.password'), [
-            'current_password' => 'secret-pass-123',
-            'password' => 'new-password-123',
-            'password_confirmation' => 'new-password-123',
+        ->put(route('profile.security.sessions'), [
+            'password' => 'secret-pass-123',
         ])
         ->assertRedirect(route('password.confirm'));
 });

@@ -51,6 +51,14 @@
                     <i class="bi bi-box-arrow-right" aria-hidden="true"></i>
                     Keluar
                 </button>
+                 <a class="nav-item{{ request()->routeIs('profile.index') ? ' is-active' : '' }}"
+                    href="{{ route('profile.index') }}" @if (request()->routeIs('profile.index')) aria-current="page" @endif>
+                    <i class="bi bi-person"></i><span>Profil</span>
+                </a>
+                <a class="nav-item{{ request()->routeIs('profile.security') ? ' is-active' : '' }}"
+                    href="{{ route('profile.security') }}" @if (request()->routeIs('profile.security')) aria-current="page" @endif>
+                    <i class="bi bi-gear"></i><span>Keamanan</span>
+                </a>
             </div>
         </div>
     </div>
