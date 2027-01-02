@@ -10,7 +10,7 @@ class ForgotPasswordRequest extends FormRequest
     {
         return [
             // Tidak memakai exists: mencegah user enumeration.
-            'email' => ['required', 'email'],
+            'email' => ['bail', 'required', 'string', 'max:255', 'email'],
         ];
     }
 
@@ -23,6 +23,7 @@ class ForgotPasswordRequest extends FormRequest
     {
         return [
             'email.required' => 'Email wajib diisi.',
+            'email.max' => 'Email maksimal 255 karakter.',
             'email.email' => 'Email harus berupa format email yang valid.',
 
         ];

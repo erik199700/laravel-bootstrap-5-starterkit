@@ -21,8 +21,8 @@ class LoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => 'required|email',
-            'password' => 'required',
+            'email' => ['bail', 'required', 'string', 'max:255', 'email'],
+            'password' => ['bail', 'required', 'string', 'max:255'],
             'remember' => 'sometimes|boolean',
         ];
     }
@@ -40,7 +40,9 @@ class LoginRequest extends FormRequest
         return [
             'email.required' => 'Email wajib diisi.',
             'email.email' => 'Email harus berupa format email yang valid.',
+            'email.max' => 'Email maksimal 255 karakter.',
             'password.required' => 'Kata sandi wajib diisi.',
+            'password.max' => 'Kata sandi maksimal 255 karakter.',
         ];
     }
 

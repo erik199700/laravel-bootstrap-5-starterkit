@@ -17,7 +17,7 @@ class ConfirmPasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'password' => ['required', 'string'],
+            'password' => ['bail', 'required', 'string', 'max:255'],
         ];
     }
 
@@ -28,6 +28,7 @@ class ConfirmPasswordRequest extends FormRequest
     {
         return [
             'password.required' => 'Kata sandi wajib diisi.',
+            'password.max' => 'Kata sandi maksimal 255 karakter.',
         ];
     }
 }

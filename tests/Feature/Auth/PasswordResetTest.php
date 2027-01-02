@@ -36,6 +36,13 @@ test('forgot password does not reveal whether email exists', function () {
         ->assertSessionHas('toast.type', 'success');
 });
 
+test('forgot password rejects email addresses longer than 255 characters', function () {
+    $email = str_repeat('a', 244).'@example.com';
+
+    $this->post('/forgot-password', ['email' => $email])
+        ->assertSessionHasErrors('email');
+});
+
 test('password can be reset with valid token', function () {
     Notification::fake();
 
@@ -54,6 +61,20 @@ test('password can be reset with valid token', function () {
         ->assertSessionHas('toast.type', 'success');
 
     expect(Hash::check('new-password-123', $user->fresh()->password))->toBeTrue();
+});
+
+test('password reset rejects oversized email and password values', function () {
+    $token = Str::random(40);
+
+    $this->from(route('password.reset', ['token' => $token]))->post(
+        route('password.update', ['token' => $token]),
+        [
+            'token' => $token,
+            'email' => str_repeat('a', 244).'@example.com',
+            'password' => str_repeat('x', 256),
+            'password_confirmation' => str_repeat('x', 256),
+        ],
+    )->assertSessionHasErrors(['email', 'password', 'password_confirmation']);
 });
 
 test('reset password screen can be rendered', function () {

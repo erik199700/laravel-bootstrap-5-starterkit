@@ -65,6 +65,7 @@ class TwoFactorAuthenticationController extends Controller
         }
 
         return redirect()->route('profile.security')
+            ->with('recovery_codes_visible', true)
             ->with('toast', Toast::success('Two-factor authentication berhasil diaktifkan.'));
     }
 
@@ -100,22 +101,5 @@ class TwoFactorAuthenticationController extends Controller
         return redirect()->route('profile.security')
             ->with('recovery_codes_visible', true)
             ->with('toast', Toast::success('Kode pemulihan berhasil diperbarui.'));
-    }
-
-    /**
-     * Tampilkan recovery codes (sekali tampil setelah regenerasi).
-     */
-    public function showRecoveryCodes(Request $request): RedirectResponse
-    {
-        /** @var User $user */
-        $user = $request->user();
-
-        if (! $user->hasConfirmedTwoFactor()) {
-            return redirect()->route('profile.security')
-                ->with('toast', Toast::warning('Two-factor authentication belum aktif.'));
-        }
-
-        return redirect()->route('profile.security')
-            ->with('recovery_codes_visible', true);
     }
 }

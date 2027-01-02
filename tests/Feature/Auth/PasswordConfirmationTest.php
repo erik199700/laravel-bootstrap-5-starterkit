@@ -42,6 +42,22 @@ test('password confirmation fails with wrong password', function () {
     expect(session('auth.password_confirmed_at'))->toBeNull();
 });
 
+test('password confirmation is throttled after five invalid attempts', function () {
+    $user = User::factory()->create([
+        'password' => Hash::make('secret-pass-123'),
+    ]);
+
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->actingAs($user)
+            ->post(route('password.confirm.store'), ['password' => 'wrong-password'])
+            ->assertSessionHasErrors('password');
+    }
+
+    $this->actingAs($user)
+        ->post(route('password.confirm.store'), ['password' => 'wrong-password'])
+        ->assertStatus(429);
+});
+
 test('password can be changed with the current password without a recent confirmation', function () {
     $user = User::factory()->verified()->create([
         'password' => Hash::make('secret-pass-123'),

@@ -15,10 +15,7 @@ class AppServiceProvider extends ServiceProvider
     /**
      * Register any application services.
      */
-    public function register(): void
-    {
-
-    }
+    public function register(): void {}
 
     /**
      * Bootstrap any application services.
@@ -62,5 +59,28 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('two-factor', function (Request $request) {
             return Limit::perMinute(5)->by($request->session()->get('login.id').'|'.$request->ip());
         });
+
+        RateLimiter::for('password-confirmation', function (Request $request) {
+            return Limit::perMinute(5)->by($this->authenticatedUserRateLimitKey($request));
+        });
+
+        RateLimiter::for('password-change', function (Request $request) {
+            return Limit::perMinute(5)->by($this->authenticatedUserRateLimitKey($request));
+        });
+
+        RateLimiter::for('two-factor-confirmation', function (Request $request) {
+            return Limit::perMinute(5)->by($this->authenticatedUserRateLimitKey($request));
+        });
+
+        RateLimiter::for('two-factor-management', function (Request $request) {
+            return Limit::perMinute(5)->by($this->authenticatedUserRateLimitKey($request));
+        });
+    }
+
+    private function authenticatedUserRateLimitKey(Request $request): string
+    {
+        $userId = $request->user()?->getAuthIdentifier() ?? 'guest';
+
+        return $userId.'|'.$request->ip();
     }
 }

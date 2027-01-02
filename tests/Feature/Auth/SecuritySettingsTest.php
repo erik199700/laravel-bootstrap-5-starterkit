@@ -114,6 +114,32 @@ test('password update rejects wrong current password', function () {
     expect(Hash::check('secret-pass-123', $user->fresh()->password))->toBeTrue();
 });
 
+test('password change is throttled after five invalid current passwords', function () {
+    $user = User::factory()->verified()->create([
+        'password' => Hash::make('secret-pass-123'),
+    ]);
+
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->put(route('profile.security.password'), [
+                'current_password' => 'wrong-password',
+                'password' => 'new-password-456',
+                'password_confirmation' => 'new-password-456',
+            ])
+            ->assertSessionHasErrors('current_password');
+    }
+
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->put(route('profile.security.password'), [
+            'current_password' => 'wrong-password',
+            'password' => 'new-password-456',
+            'password_confirmation' => 'new-password-456',
+        ])
+        ->assertStatus(429);
+});
+
 test('other sessions can be logged out with password confirmation', function () {
     config(['session.driver' => 'database']);
     $user = User::factory()->verified()->create([

@@ -46,9 +46,15 @@ test('two factor can be confirmed with valid totp code', function () {
         ->withSession(['auth.password_confirmed_at' => time()])
         ->post(route('two-factor.confirm'), ['code' => $code])
         ->assertRedirect(route('profile.security'))
-        ->assertSessionHas('toast.type', 'success');
+        ->assertSessionHas('toast.type', 'success')
+        ->assertSessionHas('recovery_codes_visible', true);
 
     expect($user->fresh()->hasConfirmedTwoFactor())->toBeTrue();
+
+    $recoveryCode = $user->fresh()->recoveryCodes()[0];
+
+    $this->get(route('profile.security'))->assertSee($recoveryCode);
+    $this->get(route('profile.security'))->assertDontSee($recoveryCode);
 });
 
 test('two factor confirmation fails with invalid code', function () {
@@ -212,6 +218,41 @@ test('two factor challenge is rate limited', function () {
         ->assertStatus(429);
 
     $this->assertGuest();
+});
+
+test('two factor setup confirmation is throttled after five invalid codes', function () {
+    $user = User::factory()->verified()->create();
+
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.enable'));
+
+    $secret = app(TwoFactorService::class)->secret($user->fresh());
+    $invalidCode = app(TwoFactorService::class)->code(
+        $secret,
+        (int) floor(time() / TwoFactorService::PERIOD) - 10,
+    );
+
+    for ($attempt = 0; $attempt < 5; $attempt++) {
+        $this->actingAs($user)
+            ->withSession(['auth.password_confirmed_at' => time()])
+            ->post(route('two-factor.confirm'), ['code' => $invalidCode])
+            ->assertSessionHasErrors('code');
+    }
+
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->post(route('two-factor.confirm'), ['code' => $invalidCode])
+        ->assertStatus(429);
+});
+
+test('recovery codes cannot be retrieved through a separate endpoint', function () {
+    $user = User::factory()->verified()->confirmedTwoFactor()->create();
+
+    $this->actingAs($user)
+        ->withSession(['auth.password_confirmed_at' => time()])
+        ->get('/user/two-factor-authentication/recovery-codes')
+        ->assertStatus(405);
 });
 
 test('recovery codes can be regenerated when two factor confirmed', function () {

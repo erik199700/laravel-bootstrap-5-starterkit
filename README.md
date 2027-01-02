@@ -5,6 +5,8 @@ implementasi memakai layanan bawaan Laravel
 (`Auth`, `Hash`, password broker, `RateLimiter`, `Notification`, `Session`, `Encryption`, middleware, signed URL).
 Frontend memakai **Bootstrap 5.3.3 + Blade + Vite** dari template HTML yang dimiliki.
 
+Panduan penggunaan dan tangkapan layar tersedia di [docs/panduan-aplikasi.md](docs/panduan-aplikasi.md).
+
 ## Fitur
 
 | #   | Fitur                            | Implementasi                                                                                                |
@@ -54,8 +56,8 @@ resources/views/
 ├── dashboard/index.blade.php
 └── profile/             index.blade.php, security.blade.php
 routes/
-├── web.php              /, dashboard, profile, profile/security (+ password confirm group)
-└── auth.php             semua route autentikasi (guest / auth group)
+├── web.php              /, dashboard
+└── auth.php             route autentikasi, profile, dan account security
 database/migrations/     2026_12_18_000001_add_two_factor_columns_to_users_table.php
 tests/Feature/Auth/      AuthenticationTest, ToastTest, RegistrationTest, PasswordResetTest,
                          LoginSessionTest, EmailVerificationTest, PasswordConfirmationTest,
@@ -130,8 +132,8 @@ MAIL_MAILER=log                 # dev; gunakan SMTP agar email verifikasi/reset 
 ## Testing
 
 ```bash
-php artisan test            # 85 test, 334 assertion (SQLite :memory:, terisolasi)
-./vendor/bin/pint           # format kode
+php artisan test            # Jalankan suite Pest
+vendor/bin/pint --dirty --format agent
 ```
 
 Cakupan test: registrasi, login/logout (remember me, regenerasi session), reset password,
@@ -150,9 +152,9 @@ global toast (semua tipe, validation error, XSS escaping, tidak dobel setelah re
 - **2FA secret**: dienkripsi (cast `encrypted`), recovery codes `encrypted:array`; `hidden` array model mencakup keduanya. TOTP memakai `hash_equals` (constant-time), window ±1 periode.
 - **Recovery code**: one-time consume, perbandingan case-insensitive + `hash_equals`.
 - **Verifikasi email**: signed URL + `throttle:6,1`, cek hash & ID pemilik; ganti email → reset `email_verified_at` + kirim ulang notifikasi.
-- **Password confirm**: middleware `password.confirm` (timeout `auth.password_timeout`, default 3 jam) melindungi perubahan 2FA, ganti password, dan logout sesi lain.
+- **Password confirm**: middleware `password.confirm` (timeout `auth.password_timeout`, default 3 jam) melindungi perubahan 2FA dan logout sesi lain. Perubahan kata sandi memverifikasi kata sandi saat ini melalui `current_password`.
 - **XSS**: semua output Blade `{{ }}` (escape otomatis), termasuk pesan toast.
-- **Endpoint sensitif** (2FA, ganti password, logout sesi lain) berada di balik `auth` + `auth.session` + `password.confirm`.
+- **Endpoint sensitif** dilindungi autentikasi dan validasi kata sandi yang sesuai: pengaturan 2FA dan logout sesi lain menggunakan konfirmasi terbaru; perubahan kata sandi memerlukan kata sandi saat ini.
 
 ## Referensi
 

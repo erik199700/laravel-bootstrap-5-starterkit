@@ -35,6 +35,15 @@ test('invalid credentials fail with validation error', function () {
     $this->assertGuest();
 });
 
+test('login rejects email addresses longer than 255 characters', function () {
+    $email = str_repeat('a', 244).'@example.com';
+
+    $this->post('/login', [
+        'email' => $email,
+        'password' => 'password',
+    ])->assertSessionHasErrors('email');
+});
+
 test('login is rate limited after five failed attempts', function () {
     $user = User::factory()->create();
 

@@ -20,10 +20,11 @@ class UpdateProfileRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'email' => [
+                'bail',
                 'required',
                 'string',
-                'email',
                 'max:255',
+                'email',
                 Rule::unique('users', 'email')->ignore($this->user()->getKey()),
             ],
         ];

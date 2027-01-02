@@ -64,21 +64,22 @@ Route::middleware(['auth', 'auth.session'])->group(function () {
     // Password Confirmation
     Route::get('/confirm-password', [ConfirmablePasswordController::class, 'show'])->name('password.confirm');
     Route::post('/confirm-password', [ConfirmablePasswordController::class, 'store'])
+        ->middleware('throttle:password-confirmation')
         ->name('password.confirm.store');
 
     // Two-Factor Management (requires password confirmation)
-    Route::middleware('password.confirm')->group(function () {
-        Route::post('/user/two-factor-authentication', [TwoFactorAuthenticationController::class, 'store'])
-            ->name('two-factor.enable');
-        Route::delete('/user/two-factor-authentication', [TwoFactorAuthenticationController::class, 'destroy'])
-            ->name('two-factor.disable');
-        Route::post('/user/confirmed-two-factor-authentication', [TwoFactorAuthenticationController::class, 'confirm'])
-            ->name('two-factor.confirm');
-        Route::post('/user/two-factor-authentication/recovery-codes', [TwoFactorAuthenticationController::class, 'regenerateRecoveryCodes'])
-            ->name('two-factor.recovery-codes.regenerate');
-        Route::get('/user/two-factor-authentication/recovery-codes', [TwoFactorAuthenticationController::class, 'showRecoveryCodes'])
-            ->name('two-factor.recovery-codes.show');
-    });
+    Route::post('/user/two-factor-authentication', [TwoFactorAuthenticationController::class, 'store'])
+        ->middleware(['password.confirm', 'throttle:two-factor-management'])
+        ->name('two-factor.enable');
+    Route::delete('/user/two-factor-authentication', [TwoFactorAuthenticationController::class, 'destroy'])
+        ->middleware(['password.confirm', 'throttle:two-factor-management'])
+        ->name('two-factor.disable');
+    Route::post('/user/confirmed-two-factor-authentication', [TwoFactorAuthenticationController::class, 'confirm'])
+        ->middleware(['password.confirm', 'throttle:two-factor-confirmation'])
+        ->name('two-factor.confirm');
+    Route::post('/user/two-factor-authentication/recovery-codes', [TwoFactorAuthenticationController::class, 'regenerateRecoveryCodes'])
+        ->middleware(['password.confirm', 'throttle:two-factor-management'])
+        ->name('two-factor.recovery-codes.regenerate');
 
     // Logout
     Route::post('/logout', [AuthenticatedSessionController::class, 'destroy'])->name('logout');
@@ -91,10 +92,12 @@ Route::middleware(['auth', 'auth.session', 'verified'])->group(function () {
 
     // Account Security Settings
     Route::get('/profile/security', [SecurityController::class, 'show'])->name('profile.security');
-    Route::put('/profile/security/password', [SecurityController::class, 'updatePassword'])->name('profile.security.password');
+    Route::put('/profile/security/password', [SecurityController::class, 'updatePassword'])
+        ->middleware('throttle:password-change')
+        ->name('profile.security.password');
 
     // Session management requires recent password confirmation.
-    Route::middleware('password.confirm')->group(function () {
-        Route::put('/profile/security/sessions', [SecurityController::class, 'logoutOtherSessions'])->name('profile.security.sessions');
-    });
+    Route::put('/profile/security/sessions', [SecurityController::class, 'logoutOtherSessions'])
+        ->middleware(['password.confirm', 'throttle:password-change'])
+        ->name('profile.security.sessions');
 });
